@@ -16,9 +16,10 @@ data/interim/
 *.duckdb
 *.duckdb.wal
 
-# Outputs
-reports/figures/*.png
-!reports/figures/.gitkeep
+# Outputs: report figures and query exports ARE committed (README/report link to
+# them, and every number in the report must stay traceable). Console dumps are not.
+reports/tables/*.txt
+!reports/figures/*.png
 
 # OS / editor
 .DS_Store

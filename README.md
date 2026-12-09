@@ -33,7 +33,8 @@ E-Commerce-Business-Analytics/
 │   ├── 02_build_duckdb.py     # 从 CSV 重建 DuckDB 分析库
 │   ├── 03_run_sql.py          # 执行 sql/*.sql 并打印/导出结果
 │   ├── 04_reconcile.py        # pandas 与 SQL 对账，不一致即失败
-│   └── 05_analysis.py         # 三个业务问题 → reports/03_analysis_findings.md
+│   ├── 05_analysis.py         # 三个业务问题 → reports/03_analysis_findings.md
+│   └── 06_figures.py          # 10 张报告图表 → reports/figures/
 ├── sql/
 │   ├── 01_schema.sql          # 建表 + 窗口/有效订单视图
 │   ├── 02_sales_kpis.sql      # 6 组销售与经营查询
@@ -48,11 +49,15 @@ E-Commerce-Business-Analytics/
 │   ├── rfm.py                 # RFM 打分与分层
 │   └── sql.py                 # SQL 文件解析与执行
 ├── notebooks/                 # 分析过程，按编号顺序执行
-├── dashboard/                 # Streamlit 看板
+├── dashboard/
+│   └── app.py                 # Streamlit 看板（三个标签页 + 侧栏筛选）
+├── .streamlit/
+│   └── config.toml            # 主题配置（不写 CSS）
 ├── reports/
 │   ├── 01_data_quality.md     # 数据质量体检报告
 │   ├── 02_reconciliation.md   # pandas / SQL 对账结果（13/13 PASS）
 │   ├── 03_analysis_findings.md# 三个业务问题的分析结果
+│   ├── figures/               # 10 张报告图表（PNG，150 dpi）
 │   ├── tables/                # 每条查询/分析导出的 CSV（数字可追溯）
 │   └── analysis_report.md     # 商业分析报告（待产出）
 ├── requirements.txt
@@ -82,11 +87,12 @@ python -m venv .venv
 .venv/Scripts/python.exe scripts/03_run_sql.py sql/02_sales_kpis.sql    # 4. 跑 SQL
 .venv/Scripts/python.exe scripts/04_reconcile.py         # 5. pandas/SQL 对账（必须 13/13 PASS）
 .venv/Scripts/python.exe scripts/05_analysis.py          # 6. 三个业务问题分析
+.venv/Scripts/python.exe scripts/06_figures.py           # 7. 生成 10 张图表
 ```
 
 SQL 层用 DuckDB（嵌入式），不需要安装数据库服务，`clone` 之后按上面五步即可复现全部数字。数据放置方式（Kaggle 需登录，或用镜像 + 校验脚本验证真伪）见 [`data/README.md`](data/README.md) 第 2 节。
 
-看板启动（后续批次提供，端口固定 8502 以避开项目 1 的 8501）：
+看板启动（端口固定 8502 以避开项目 1 的 8501）：
 
 ```bash
 .venv/Scripts/python.exe -m streamlit run dashboard/app.py --server.port 8502
@@ -104,6 +110,7 @@ Python 3.12 / pandas / DuckDB（嵌入式 SQL，无需数据库服务）/ matplo
 | 1 | 数据字典 + 质量体检 | ✅ `reports/01_data_quality.md` |
 | 2 | 指标口径 + SQL 层 | ✅ 6+3 条查询，`docs/metrics.md`，对账 13/13 PASS |
 | 3 | 三个业务问题分析 | ✅ `reports/03_analysis_findings.md`、6 组留存查询 |
+| 4 | 图表 + Streamlit 看板 | ✅ 10 张图、三标签页看板（已用 agent API 验证） |
 | 4 | 图表 + Streamlit 看板 | ⬜ |
 | 5 | 分析报告 + README 终稿 | ⬜ |
 
