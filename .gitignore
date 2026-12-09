@@ -1,0 +1,27 @@
+# Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Raw data is never committed (126 MB, and it is third-party licensed data).
+# See data/README.md for how to obtain it.
+data/raw/*
+!data/raw/.gitkeep
+
+# Derived artefacts that can be regenerated from source + raw data
+data/processed/
+data/interim/
+*.duckdb
+*.duckdb.wal
+
+# Outputs
+reports/figures/*.png
+!reports/figures/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
