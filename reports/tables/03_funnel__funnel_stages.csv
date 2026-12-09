@@ -1,0 +1,5 @@
+﻿stage,orders,pct_of_placed,drop_from_prev,median_days_since_purchase
+placed,97910,100.0,,
+paid,97891,99.981,-19.0,0.01
+shipped,97306,99.383,-585.0,2.2
+delivered,96203,98.257,-1103.0,10.21

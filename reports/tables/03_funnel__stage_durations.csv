@@ -1,0 +1,5 @@
+﻿leg,n,median_days,p90_days,max_days
+placed_to_paid,97891,0.01,1.44,60.45
+paid_to_shipped,97292,1.81,5.96,125.76
+shipped_to_delivered,96202,7.1,18.91,205.19
+placed_to_delivered,96203,10.21,23.06,209.63

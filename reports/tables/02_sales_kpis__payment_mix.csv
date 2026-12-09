@@ -1,0 +1,5 @@
+﻿payment_type,orders,order_share_pct,avg_paid,avg_installments,installment_share_pct
+credit_card,73184,74.75,166.27,3.55,67.92
+boleto,19479,19.89,144.65,1.0,0.0
+voucher,3734,3.81,131.04,1.7,18.96
+debit_card,1513,1.55,140.3,1.0,0.07

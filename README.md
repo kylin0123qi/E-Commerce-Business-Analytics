@@ -25,15 +25,29 @@ E-Commerce-Business-Analytics/
 ├── data/
 │   ├── README.md              # 数据字典、五个数据坑、口径约定、已知局限
 │   └── raw/                   # 9 个原始 CSV（不提交，见 data/README.md 第 2 节）
+├── docs/
+│   └── metrics.md             # 指标口径契约：每个指标的分子/分母/粒度/来源
 ├── scripts/
 │   ├── 00_verify_dataset.py   # 数据完整性校验（行数 + 字节数 + sha256）
-│   └── 01_data_quality.py     # 数据质量体检，产出 reports/01_data_quality.md
-├── sql/                       # DuckDB SQL（零服务端，clone 即可跑）
-├── src/                       # 可复用分析模块
+│   ├── 01_data_quality.py     # 数据质量体检 → reports/01_data_quality.md
+│   ├── 02_build_duckdb.py     # 从 CSV 重建 DuckDB 分析库
+│   ├── 03_run_sql.py          # 执行 sql/*.sql 并打印/导出结果
+│   └── 04_reconcile.py        # pandas 与 SQL 对账，不一致即失败
+├── sql/
+│   ├── 01_schema.sql          # 建表 + 窗口/有效订单视图
+│   ├── 02_sales_kpis.sql      # 6 组销售与经营查询
+│   └── 03_funnel.sql          # 3 组履约漏斗查询
+├── src/
+│   ├── load.py                # 统一加载层（窗口、有效订单、粒度断言）
+│   ├── kpi.py                 # 经营指标
+│   ├── funnel.py              # 履约漏斗
+│   └── sql.py                 # SQL 文件解析与执行
 ├── notebooks/                 # 分析过程，按编号顺序执行
 ├── dashboard/                 # Streamlit 看板
 ├── reports/
-│   ├── 01_data_quality.md     # 数据质量体检报告（已生成）
+│   ├── 01_data_quality.md     # 数据质量体检报告
+│   ├── 02_reconciliation.md   # pandas / SQL 对账结果
+│   ├── tables/                # 每条 SQL 查询导出的 CSV（数字可追溯）
 │   └── analysis_report.md     # 商业分析报告（待产出）
 ├── requirements.txt
 └── README.md
@@ -56,11 +70,14 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt   # Windows
 # source .venv/bin/activate && pip install -r requirements.txt  # macOS / Linux
 
-.venv/Scripts/python.exe scripts/00_verify_dataset.py    # 1. 校验数据
+.venv/Scripts/python.exe scripts/00_verify_dataset.py    # 1. 校验数据完整性
 .venv/Scripts/python.exe scripts/01_data_quality.py      # 2. 质量体检
+.venv/Scripts/python.exe scripts/02_build_duckdb.py      # 3. 建分析库 data/processed/olist.duckdb
+.venv/Scripts/python.exe scripts/03_run_sql.py sql/02_sales_kpis.sql    # 4. 跑 SQL
+.venv/Scripts/python.exe scripts/04_reconcile.py         # 5. pandas/SQL 对账（必须 7/7 PASS）
 ```
 
-数据放置方式见 [`data/README.md`](data/README.md) 第 2 节（Kaggle 需登录，或用镜像 + 校验脚本验证）。
+SQL 层用 DuckDB（嵌入式），不需要安装数据库服务，`clone` 之后按上面五步即可复现全部数字。数据放置方式（Kaggle 需登录，或用镜像 + 校验脚本验证真伪）见 [`data/README.md`](data/README.md) 第 2 节。
 
 看板启动（后续批次提供，端口固定 8502 以避开项目 1 的 8501）：
 
@@ -78,7 +95,7 @@ Python 3.12 / pandas / DuckDB（嵌入式 SQL，无需数据库服务）/ matplo
 |---|---|---|
 | 0 | 环境、数据落地、完整性校验 | ✅ 9/9 文件通过 |
 | 1 | 数据字典 + 质量体检 | ✅ `reports/01_data_quality.md` |
-| 2 | 指标口径 + SQL 层 | ⬜ |
+| 2 | 指标口径 + SQL 层 | ✅ 6+3 条查询，`docs/metrics.md`，对账 7/7 PASS |
 | 3 | 三个业务问题分析 | ⬜ |
 | 4 | 图表 + Streamlit 看板 | ⬜ |
 | 5 | 分析报告 + README 终稿 | ⬜ |
