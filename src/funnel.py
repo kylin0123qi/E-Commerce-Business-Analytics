@@ -81,6 +81,54 @@ def monthly_completion(orders: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
+def late_by_state(orders: pd.DataFrame, customers: pd.DataFrame) -> pd.DataFrame:
+    """Late-delivery rate by customer state, on delivered orders only."""
+    df = orders[orders["is_valid"] & orders["delivered_ts"].notna()].merge(
+        customers[["customer_id", "customer_state"]],
+        on="customer_id",
+        how="left",
+        validate="many_to_one",
+    )
+    out = (
+        df.groupby("customer_state")
+        .agg(
+            delivered_orders=("order_id", "nunique"),
+            late_orders=("late", "sum"),
+            median_delivery_days=("delivery_days", "median"),
+        )
+        .reset_index()
+    )
+    out["late_pct"] = (100 * out["late_orders"] / out["delivered_orders"]).round(2)
+    out["median_delivery_days"] = out["median_delivery_days"].round(2)
+    return out.sort_values("delivered_orders", ascending=False).reset_index(drop=True)
+
+
+def review_vs_delivery(orders: pd.DataFrame, reviews: pd.DataFrame) -> pd.DataFrame:
+    """Average review score for late vs on-time deliveries.
+
+    Reviews are one-to-many (an order can carry 2-3 review rows), so they are
+    averaged to order grain first; otherwise multi-review orders get extra weight.
+    """
+    review_order = reviews.groupby("order_id", as_index=False)["review_score"].mean()
+    df = orders[orders["is_valid"] & orders["delivered_ts"].notna()].merge(
+        review_order, on="order_id", how="inner", validate="one_to_one"
+    )
+    df["delivery_group"] = df["late"].map({True: "late", False: "on_time"})
+    out = (
+        df.groupby("delivery_group")
+        .agg(
+            orders=("order_id", "nunique"),
+            avg_review_score=("review_score", "mean"),
+            bad_review_pct=("review_score", lambda s: 100 * (s <= 2).mean()),
+            five_star_pct=("review_score", lambda s: 100 * (s == 5).mean()),
+        )
+        .reset_index()
+    )
+    for col in ("avg_review_score", "bad_review_pct", "five_star_pct"):
+        out[col] = out[col].round(3)
+    return out
+
+
 def stage_durations(orders: pd.DataFrame) -> pd.DataFrame:
     """Median days for each leg of the journey, on orders that reached that leg."""
     df = orders

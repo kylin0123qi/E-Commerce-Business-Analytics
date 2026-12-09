@@ -1,0 +1,6 @@
+﻿segment,segment_label,customers,gmv,avg_monetary,med_recency_days,avg_orders,customer_share_pct,gmv_share_pct,repeat_rate_pct
+high_value_at_risk,高价值流失风险,22155,6003121.59,270.96,312.0,1.06,23.39,44.63,5.53
+high_value_active,高价值活跃,15728,4270420.07,271.52,97.0,1.073,16.61,31.75,6.08
+low_value_dormant,低价值沉睡,23026,1289633.34,56.01,386.0,1.013,24.31,9.59,1.23
+new_potential,新近潜力,22357,1248862.52,55.86,93.0,1.013,23.61,9.29,1.27
+core,中坚客户,11441,637492.16,55.72,221.0,1.011,12.08,4.74,1.11

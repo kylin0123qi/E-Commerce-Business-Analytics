@@ -32,22 +32,28 @@ E-Commerce-Business-Analytics/
 │   ├── 01_data_quality.py     # 数据质量体检 → reports/01_data_quality.md
 │   ├── 02_build_duckdb.py     # 从 CSV 重建 DuckDB 分析库
 │   ├── 03_run_sql.py          # 执行 sql/*.sql 并打印/导出结果
-│   └── 04_reconcile.py        # pandas 与 SQL 对账，不一致即失败
+│   ├── 04_reconcile.py        # pandas 与 SQL 对账，不一致即失败
+│   └── 05_analysis.py         # 三个业务问题 → reports/03_analysis_findings.md
 ├── sql/
 │   ├── 01_schema.sql          # 建表 + 窗口/有效订单视图
 │   ├── 02_sales_kpis.sql      # 6 组销售与经营查询
-│   └── 03_funnel.sql          # 3 组履约漏斗查询
+│   ├── 03_funnel.sql          # 3 组履约漏斗查询
+│   └── 04_retention_rfm.sql   # 6 组留存、RFM、配送体验查询
 ├── src/
 │   ├── load.py                # 统一加载层（窗口、有效订单、粒度断言）
 │   ├── kpi.py                 # 经营指标
-│   ├── funnel.py              # 履约漏斗
+│   ├── funnel.py              # 履约漏斗 + 延迟分析
+│   ├── decompose.py           # GMV 三因子连环替代
+│   ├── retention.py           # 复购、cohort 留存、复购间隔
+│   ├── rfm.py                 # RFM 打分与分层
 │   └── sql.py                 # SQL 文件解析与执行
 ├── notebooks/                 # 分析过程，按编号顺序执行
 ├── dashboard/                 # Streamlit 看板
 ├── reports/
 │   ├── 01_data_quality.md     # 数据质量体检报告
-│   ├── 02_reconciliation.md   # pandas / SQL 对账结果
-│   ├── tables/                # 每条 SQL 查询导出的 CSV（数字可追溯）
+│   ├── 02_reconciliation.md   # pandas / SQL 对账结果（13/13 PASS）
+│   ├── 03_analysis_findings.md# 三个业务问题的分析结果
+│   ├── tables/                # 每条查询/分析导出的 CSV（数字可追溯）
 │   └── analysis_report.md     # 商业分析报告（待产出）
 ├── requirements.txt
 └── README.md
@@ -74,7 +80,8 @@ python -m venv .venv
 .venv/Scripts/python.exe scripts/01_data_quality.py      # 2. 质量体检
 .venv/Scripts/python.exe scripts/02_build_duckdb.py      # 3. 建分析库 data/processed/olist.duckdb
 .venv/Scripts/python.exe scripts/03_run_sql.py sql/02_sales_kpis.sql    # 4. 跑 SQL
-.venv/Scripts/python.exe scripts/04_reconcile.py         # 5. pandas/SQL 对账（必须 7/7 PASS）
+.venv/Scripts/python.exe scripts/04_reconcile.py         # 5. pandas/SQL 对账（必须 13/13 PASS）
+.venv/Scripts/python.exe scripts/05_analysis.py          # 6. 三个业务问题分析
 ```
 
 SQL 层用 DuckDB（嵌入式），不需要安装数据库服务，`clone` 之后按上面五步即可复现全部数字。数据放置方式（Kaggle 需登录，或用镜像 + 校验脚本验证真伪）见 [`data/README.md`](data/README.md) 第 2 节。
@@ -95,8 +102,8 @@ Python 3.12 / pandas / DuckDB（嵌入式 SQL，无需数据库服务）/ matplo
 |---|---|---|
 | 0 | 环境、数据落地、完整性校验 | ✅ 9/9 文件通过 |
 | 1 | 数据字典 + 质量体检 | ✅ `reports/01_data_quality.md` |
-| 2 | 指标口径 + SQL 层 | ✅ 6+3 条查询，`docs/metrics.md`，对账 7/7 PASS |
-| 3 | 三个业务问题分析 | ⬜ |
+| 2 | 指标口径 + SQL 层 | ✅ 6+3 条查询，`docs/metrics.md`，对账 13/13 PASS |
+| 3 | 三个业务问题分析 | ✅ `reports/03_analysis_findings.md`、6 组留存查询 |
 | 4 | 图表 + Streamlit 看板 | ⬜ |
 | 5 | 分析报告 + README 终稿 | ⬜ |
 
